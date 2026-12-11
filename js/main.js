@@ -25,6 +25,18 @@
     if (age >= 0) el.textContent = String(age);
   });
 
+  // ── Conversion tracking (Google Analytics key events) ──
+  // Fires lightweight events for the actions that mean a lead.
+  // Mark these as Key Events in GA4 (Admin > Events) to track conversions.
+  function track(name, params) {
+    try { if (typeof gtag === 'function') gtag('event', name, params || {}); } catch (e) {}
+  }
+
+  // Phone-number taps/clicks (nav, footer, anywhere).
+  document.querySelectorAll('a[href^="tel:"]').forEach(a => {
+    a.addEventListener('click', () => track('phone_call_click'));
+  });
+
   // ── Navigation scroll effect ──────────────────────
   const nav = document.querySelector('.site-nav');
   if (nav) {
@@ -217,6 +229,7 @@
       })
       .then(res => {
         if (res.ok) {
+          track('contact_form_submit');
           btn.textContent = '✓ Message sent!';
           btn.style.background = 'var(--teal)';
           form.reset();
